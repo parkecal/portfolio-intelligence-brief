@@ -1,0 +1,5 @@
+# Portfolio Intelligence Brief — prototype dependencies
+anthropic>=0.69        # Messages API + structured outputs (messages.parse / output_format)
+pydantic>=2.0          # briefing schema
+PyYAML>=6.0            # meeting-note frontmatter
+python-dotenv>=1.0     # optional: load ANTHROPIC_API_KEY from .env

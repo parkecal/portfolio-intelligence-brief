@@ -1,0 +1,17 @@
+# Secrets — never commit
+.env
+
+# Local agent/editor config (machine-specific; contains local paths)
+.claude/
+
+# Generated output
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store

@@ -1,0 +1,202 @@
+{
+  "_meta": {
+    "description": "AIVC CRM export — source of truth for company identity and relationship type. Synthetic data for the Portfolio Intelligence Brief prototype. See data/README.md for the disclaimer: every company is real by name only; all people, figures, terms, dates, and quotes are fabricated.",
+    "as_of": "2026-06-13",
+    "schema_version": "0.1",
+    "aivc_team": {
+      "RC": "Principal (primary user of the briefing system)",
+      "Maya Chen": "Partner — deal lead, frontier-lab secondaries (Anthropic, OpenAI)",
+      "Tom Becker": "Principal — board observer for portfolio (TextQL, n8n)",
+      "Priya Nair": "Associate — diligence support (SpaceX, sourcing)",
+      "Sarah Liu": "Platform / Data — internal tooling"
+    },
+    "relationship_types": {
+      "Portfolio": "AIVC holds equity (Buy pillar). Lens: performance, risk, ownership, board asks.",
+      "Pipeline": "Under consideration / not yet invested. Lens: thesis-fit, diligence gaps, recent signals."
+    }
+  },
+  "companies": [
+    {
+      "company_id": "textql",
+      "name": "TextQL",
+      "aliases": ["TextQL", "TextQL Inc", "TextQL.io", "Text QL"],
+      "domains": ["textql.com"],
+      "relationship_type": "Portfolio",
+      "pillar": "Buy",
+      "stage": "Series A (Series B prep)",
+      "sector": "AI / Data analytics",
+      "hq": "San Francisco, CA",
+      "one_line": "Autonomous data-analyst agent ('Ana') that answers business questions over enterprise data warehouses and semantic layers.",
+      "description": "TextQL sells an AI 'data analyst' that connects to a company's warehouse (Snowflake/BigQuery/Databricks) and dbt/semantic layer to answer natural-language business questions with governed SQL. Sold to data teams at mid-market and enterprise. Differentiator vs. native warehouse text-to-SQL is the semantic-layer grounding and a forward-deployed onboarding model.",
+      "deal_lead": "Tom Becker",
+      "board_role": "Board observer (Tom Becker)",
+      "first_contact_date": "2024-11-04",
+      "last_touch_date": "2026-06-09",
+      "last_brief_date": "2026-05-15",
+      "investment": {
+        "round": "Series A",
+        "date": "2025-03-12",
+        "amount_usd": 4000000,
+        "instrument": "Preferred equity",
+        "post_money_valuation_usd": 60000000,
+        "ownership_pct": 6.5,
+        "pro_rata_rights": true,
+        "board_seat": "Observer"
+      },
+      "key_contacts": [
+        {"name": "Daniel Cho", "role": "Co-founder & CEO", "note": "fictional"},
+        {"name": "Anika Rao", "role": "Co-founder & CTO", "note": "fictional"}
+      ],
+      "thesis_notes": "Core AI-native thesis fit: agent that compresses a recurring, expensive workflow (the analyst's job). Bet is on semantic-layer grounding as the moat against warehouse-native features.",
+      "watch_items": ["Onboarding complexity / time-to-value", "Gross margin under forward-deployed model", "Customer concentration", "Warehouse-native competition"],
+      "next_steps": "Decide on bridge/Series-B participation; make 2 customer intros; help recruit VP Sales.",
+      "tags": ["portfolio", "agents", "data", "series-b-prep"],
+      "access_scope": "portfolio-standard"
+    },
+    {
+      "company_id": "n8n",
+      "name": "n8n",
+      "aliases": ["n8n", "n8n.io", "n8n GmbH", "n eight n"],
+      "domains": ["n8n.io"],
+      "relationship_type": "Portfolio",
+      "pillar": "Buy",
+      "stage": "Growth (new round inbound)",
+      "sector": "Workflow automation / AI agents",
+      "hq": "Berlin, Germany",
+      "one_line": "Open-source / fair-code workflow automation platform now riding the AI-agent wave as the orchestration layer for agentic workflows.",
+      "description": "n8n is a source-available workflow automation tool (a developer-first Zapier/Make alternative). Growth has re-accelerated as teams use it to orchestrate AI-agent and LLM workflows. Monetizes via cloud and enterprise self-host licenses. Strong community and GitHub footprint.",
+      "deal_lead": "Tom Becker",
+      "board_role": "Information rights (no seat)",
+      "first_contact_date": "2024-09-18",
+      "last_touch_date": "2026-06-04",
+      "last_brief_date": "2026-05-15",
+      "investment": {
+        "round": "Earlier growth round",
+        "date": "2025-02-20",
+        "amount_usd": 5000000,
+        "instrument": "Preferred equity",
+        "post_money_valuation_usd": 180000000,
+        "ownership_pct": 2.8,
+        "pro_rata_rights": true,
+        "board_seat": "None (information rights)"
+      },
+      "key_contacts": [
+        {"name": "Lukas Brandt", "role": "Founder & CEO", "note": "fictional"},
+        {"name": "Mara Schulz", "role": "COO", "note": "fictional"}
+      ],
+      "thesis_notes": "AI tailwind turned a steady open-source automation business into a hot growth story. The orchestration layer for agents is a strategically valuable position. Markup is good news for the mark; the live question is capital allocation (pro-rata vs. secondary).",
+      "watch_items": ["Open-source monetization tension / license risk", "Competition (Zapier, Make, LangChain)", "Founder-led org scaling", "Pro-rata capital call timing"],
+      "next_steps": "Decide pro-rata participation on inbound round by 2026-06-27; evaluate partial secondary to realize gains.",
+      "tags": ["portfolio", "agents", "open-source", "markup"],
+      "access_scope": "portfolio-standard"
+    },
+    {
+      "company_id": "anthropic",
+      "name": "Anthropic",
+      "aliases": ["Anthropic", "Anthropic PBC", "Anthropic, PBC"],
+      "domains": ["anthropic.com"],
+      "relationship_type": "Pipeline",
+      "pillar": "Buy (under consideration)",
+      "stage": "Pipeline — diligence (late-stage secondary / SPV)",
+      "sector": "Frontier AI lab",
+      "hq": "San Francisco, CA",
+      "one_line": "Frontier AI lab (Claude) — late-stage secondary allocation offered to AIVC via a syndicate SPV.",
+      "description": "Opportunity to take a small allocation in Anthropic through a secondary SPV led by an outside syndicate. Late-stage, large minimum, premium entry. Strong thesis fit (AI-native) but outside AIVC's typical early-stage check size — the open question is whether the allocation and entry price justify a mandate stretch.",
+      "deal_lead": "Maya Chen",
+      "board_role": null,
+      "first_contact_date": "2026-04-10",
+      "last_touch_date": "2026-06-02",
+      "last_brief_date": "2026-05-15",
+      "pipeline": {
+        "source": "Crestline Secondaries (syndicate SPV)",
+        "broker_contact": {"name": "James Okafor", "firm": "Crestline Secondaries", "note": "fictional"},
+        "opportunity_type": "Late-stage secondary via SPV",
+        "target_check_usd": 2000000,
+        "offered_allocation_usd": 1500000,
+        "stage_in_funnel": "Diligence / IC pre-read",
+        "thesis_fit": "Strong on AI-native; weak on stage/check-size fit",
+        "valuation_context": "Premium to last primary round per data room (figures unverified, sourced from broker materials and news — to be confirmed against filings/news in production)."
+      },
+      "key_contacts": [
+        {"name": "James Okafor", "role": "SPV lead, Crestline Secondaries", "note": "fictional"}
+      ],
+      "thesis_notes": "If we believe in a frontier-lab winner, exposure is strategically useful for the platform thesis. But entry price + tiny allocation + concentration risk make the financial case hard. Decide whether this is a 'strategic option' position or a pass.",
+      "watch_items": ["Entry valuation / premium", "Allocation size (too small to matter?)", "Frontier-lab concentration risk", "Compute/capital intensity", "Mandate fit"],
+      "next_steps": "IC pre-read; go/no-go on SPV. Maya to push for larger allocation or pass.",
+      "tags": ["pipeline", "frontier-lab", "secondary", "spv"],
+      "access_scope": "pipeline-standard"
+    },
+    {
+      "company_id": "openai",
+      "name": "OpenAI",
+      "aliases": ["OpenAI", "Open AI", "OpenAI Inc", "OpenAI Global, LLC", "OpenAI OpCo"],
+      "domains": ["openai.com"],
+      "relationship_type": "Pipeline",
+      "pillar": "Buy (under consideration)",
+      "stage": "Pipeline — early evaluation (secondary)",
+      "sector": "Frontier AI lab",
+      "hq": "San Francisco, CA",
+      "one_line": "Frontier AI lab (ChatGPT/GPT) — secondary opportunity surfaced via broker; early evaluation, structure complexity is the gating issue.",
+      "description": "A broker surfaced a secondary opportunity in OpenAI. Strong AI thesis fit but the entity/structure (capped-profit / restructuring history) and entry valuation are the gating concerns. Earlier in evaluation than Anthropic; leaning skeptical pending structure clarity.",
+      "deal_lead": "Maya Chen",
+      "board_role": null,
+      "first_contact_date": "2026-05-06",
+      "last_touch_date": "2026-06-05",
+      "last_brief_date": "2026-05-15",
+      "pipeline": {
+        "source": "Northgate Capital (secondaries broker)",
+        "broker_contact": {"name": "Rachel Adler", "firm": "Northgate Capital", "note": "fictional"},
+        "opportunity_type": "Secondary (structure TBD)",
+        "target_check_usd": 1500000,
+        "offered_allocation_usd": null,
+        "stage_in_funnel": "Early evaluation",
+        "thesis_fit": "Strong on AI-native; structure/governance and valuation are open risks",
+        "valuation_context": "Reported very high valuation per broker/news; entity structure for secondary holders unclear (to be confirmed in production via news/filings)."
+      },
+      "key_contacts": [
+        {"name": "Rachel Adler", "role": "Secondaries broker, Northgate Capital", "note": "fictional"}
+      ],
+      "thesis_notes": "Best-known frontier lab, strongest revenue ramp story, but governance/structure history and price discipline are real risks. Need clarity on what holders of this secondary actually own.",
+      "watch_items": ["Entity / for-profit structure clarity", "Governance & key-person risk", "Entry valuation", "Concentration", "Regulatory exposure"],
+      "next_steps": "Clarify structure with broker; decide whether to advance past early eval or pass.",
+      "tags": ["pipeline", "frontier-lab", "secondary", "structure-risk"],
+      "access_scope": "pipeline-standard"
+    },
+    {
+      "company_id": "spacex",
+      "name": "SpaceX",
+      "aliases": ["SpaceX", "Space Exploration Technologies Corp", "Space Exploration Technologies", "Starlink (subsidiary brand)"],
+      "domains": ["spacex.com", "starlink.com"],
+      "relationship_type": "Pipeline",
+      "pillar": "Buy (under consideration)",
+      "stage": "Pipeline — thesis-fit review (late-stage secondary)",
+      "sector": "Aerospace / Satellite connectivity (AI angle: autonomy & network optimization)",
+      "hq": "Hawthorne, CA",
+      "one_line": "Late-stage secondary/tender opportunity. AI angle (Starlink network optimization, launch autonomy) is real but incidental — primary open question is whether this even fits AIVC's AI mandate.",
+      "description": "A late-stage secondary/tender allocation in SpaceX is accessible via an SPV. Marquee asset, but the AI thesis is thin: AI is used internally (network optimization, autonomy) but SpaceX is not an AI company by any reasonable definition. Included in pipeline as a 'should we even look at this' decision — a useful test of the firm's mandate discipline.",
+      "deal_lead": "Priya Nair",
+      "board_role": null,
+      "first_contact_date": "2026-05-12",
+      "last_touch_date": "2026-06-08",
+      "last_brief_date": "2026-05-15",
+      "pipeline": {
+        "source": "Apex SPV (late-stage access vehicle)",
+        "broker_contact": {"name": "Victor Ramos", "firm": "Apex SPV", "note": "fictional"},
+        "opportunity_type": "Late-stage secondary / tender via SPV",
+        "target_check_usd": 1000000,
+        "offered_allocation_usd": 1000000,
+        "stage_in_funnel": "Thesis-fit review",
+        "thesis_fit": "Weak — strong company, but not an AI investment; mandate stretch",
+        "valuation_context": "High tender valuation per SPV materials (unverified; news/filings would confirm in production)."
+      },
+      "key_contacts": [
+        {"name": "Victor Ramos", "role": "SPV lead, Apex SPV", "note": "fictional"}
+      ],
+      "thesis_notes": "Real opportunity, wrong fund. Surfacing 'weak thesis fit' clearly is the value of the brief here — it should save RC the 90 minutes of confirming what the team already suspects. Possible exception only if framed as a strategic/LP-driven allocation.",
+      "watch_items": ["Thesis/mandate fit (primary)", "Valuation", "Illiquidity / lock-up", "Key-person risk", "Allocation access reliability"],
+      "next_steps": "RC mandate-fit decision; default leaning pass unless reframed as strategic.",
+      "tags": ["pipeline", "late-stage", "secondary", "mandate-fit-risk"],
+      "access_scope": "pipeline-standard"
+    }
+  ]
+}

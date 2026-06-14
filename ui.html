@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIVC · Portfolio Intelligence Brief</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --ink: #161a21;
+    --muted: #5b6472;
+    --line: #e4e7ec;
+    --accent: #2b50e0;
+    --accent-ink: #1c3bb0;
+    --portfolio: #0f9d6b;
+    --pipeline: #b8731b;
+    --ok: #0f9d6b;
+    --bad: #d23f3f;
+    --chip: #eef1f6;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.5; font-size: 15px;
+  }
+  header.top {
+    background: #11151c; color: #fff; padding: 14px 24px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  header.top .mark { font-weight: 700; letter-spacing: .5px; }
+  header.top .sub { color: #9aa6b6; font-size: 13px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--muted); margin: 0 0 12px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1 1 220px; }
+  label.fld { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; background: #fff;
+  }
+  input[type=file] { font: inherit; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px; cursor: pointer;
+    padding: 10px 16px; background: var(--accent); color: #fff;
+  }
+  button.secondary { background: #eef1f6; color: var(--ink); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .hint { font-size: 12.5px; color: var(--muted); }
+  .status { font-size: 13px; }
+  .status.ok { color: var(--ok); }
+  .status.bad { color: var(--bad); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
+  .pill.portfolio { background: #e3f5ee; color: var(--portfolio); }
+  .pill.pipeline { background: #fbf0df; color: var(--pipeline); }
+  .companies { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .co {
+    text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; cursor: pointer; color: var(--ink); display: block;
+  }
+  .co:hover { border-color: var(--accent); }
+  .co.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(43,80,224,.15); }
+  .co .nm { font-weight: 700; }
+  .co .ol { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+
+  /* Brief output */
+  #brief { display: none; }
+  .brief-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+  .brief-head h1 { font-size: 24px; margin: 0 0 6px; }
+  .brief-meta { font-size: 13px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .bottomline { background: #f3f6ff; border-left: 3px solid var(--accent); padding: 12px 14px;
+    border-radius: 6px; margin: 14px 0; }
+  .bottomline b { color: var(--accent-ink); }
+  .sec { margin-top: 18px; }
+  .sec h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted);
+    margin: 0 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  ul.claims { margin: 0; padding-left: 18px; }
+  ul.claims li { margin: 6px 0; }
+  .cites { margin-left: 6px; }
+  .ctx { color: var(--muted); font-size: 13px; }
+  .chip { font-family: var(--mono); font-size: 11px; background: var(--chip); color: #2a3340;
+    padding: 1px 6px; border-radius: 5px; margin-right: 4px; white-space: nowrap; cursor: help;
+    border: 1px solid #dde2ea; }
+  .chip.bad { background: #fbe6e6; color: var(--bad); border-color: #f3cccc; }
+  .uncited { color: var(--bad); font-size: 12px; font-weight: 600; }
+  .verify { margin-top: 18px; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  .verify.ok { background: #e8f7f0; color: #0b6b49; border: 1px solid #bfe7d6; }
+  .verify.bad { background: #fbeaea; color: #9a2b2b; border: 1px solid #f0caca; }
+  .verify ul { margin: 6px 0 0; }
+  .sources { font-size: 13px; }
+  .sources li { margin: 3px 0; }
+  .sources code { font-family: var(--mono); font-size: 12px; }
+  .footer-meta { margin-top: 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  details.evidence { margin-top: 12px; }
+  details.evidence summary { cursor: pointer; font-size: 13px; color: var(--accent-ink); font-weight: 600; }
+  .ev-group { font-size: 12.5px; color: var(--muted); margin: 8px 0 2px; font-weight: 700; }
+  .ev-item { font-size: 12.5px; margin: 2px 0; }
+  .ev-item code { font-family: var(--mono); }
+  .banner { font-size: 12.5px; color: var(--muted); background: #fffdf3; border: 1px solid #efe6c7;
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 18px; }
+  .warnbig { background: #fff4e5; border: 1px solid #f0d9b5; color: #7a4e00; padding: 12px 14px;
+    border-radius: 8px; margin-bottom: 18px; font-size: 13.5px; }
+  .warnbig code { background: #fbe9cf; padding: 1px 5px; border-radius: 4px; font-family: var(--mono); }
+  .errbox { background: #fbeaea; border: 1px solid #f0caca; color: #9a2b2b; padding: 12px 14px;
+    border-radius: 8px; margin-top: 12px; font-size: 14px; display: none; white-space: pre-wrap; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #cbd3e0;
+    border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  a { color: var(--accent-ink); }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="mark">AIVC</span>
+  <span class="sub">Portfolio Intelligence Brief — local prototype</span>
+</header>
+
+<div class="wrap">
+
+  <div class="banner">
+    <b>Synthetic data.</b> The companies are real by name only; all people, figures, and quotes are fabricated.
+    Briefs are generated through a small local server (<code>serve.py</code>) that holds your Claude API key
+    from <code>.env</code> — the key stays on your machine and never reaches the browser.
+  </div>
+
+  <div id="protoWarn" class="warnbig" style="display:none;"></div>
+
+  <!-- Step 1: data folder -->
+  <div class="card">
+    <h2>1 · Data folder</h2>
+    <div class="row">
+      <div class="grow">
+        <label class="fld">Select the folder that contains <code>crm.json</code>, <code>meeting_notes/</code>, and <code>slack.jsonl</code> (the <code>data</code> folder).</label>
+        <input id="folder" type="file" webkitdirectory directory multiple />
+      </div>
+    </div>
+    <div id="loadStatus" class="status" style="margin-top:10px;">No folder selected yet.</div>
+  </div>
+
+  <!-- Step 2: model -->
+  <div class="card">
+    <h2>2 · Model</h2>
+    <div class="row">
+      <div style="flex:0 0 260px;">
+        <label class="fld" for="model">Model</label>
+        <select id="model">
+          <option value="claude-opus-4-8">claude-opus-4-8 (best judgment)</option>
+          <option value="claude-sonnet-4-6">claude-sonnet-4-6 (faster)</option>
+        </select>
+      </div>
+      <div class="grow"></div>
+    </div>
+    <div class="hint" style="margin-top:10px;">
+      The API key is read from <code>.env</code> by the local server (<code>serve.py</code>) and never sent to the browser.
+    </div>
+  </div>
+
+  <!-- Step 3: company -->
+  <div class="card" id="pickCard" style="display:none;">
+    <h2>3 · Company</h2>
+    <div class="row" style="margin-bottom:12px;">
+      <div class="grow">
+        <label class="fld">Or resolve by name / alias / domain (e.g. “space exploration”, “n8n.io”)</label>
+        <input id="resolveBox" type="text" placeholder="type a company reference and press Enter" />
+      </div>
+    </div>
+    <div id="companies" class="companies"></div>
+    <div class="toolbar" style="margin-top:16px;">
+      <button id="genBtn" disabled>Generate brief</button>
+      <button id="evBtn" class="secondary" disabled>Inspect retrieved evidence (no API call)</button>
+      <span class="spacer"></span>
+      <span id="genStatus" class="hint"></span>
+    </div>
+    <div id="err" class="errbox"></div>
+  </div>
+
+  <!-- Output -->
+  <div class="card" id="brief"></div>
+
+</div>
+
+<script>
+"use strict";
+/* ----------------------------------------------------------------------------
+   Browser port of the Python prototype (pib/loader.py, retrieval.py,
+   briefing.py, render.py). The data folder is read in the browser; generation
+   goes through the local serve.py proxy, which injects the API key from .env so
+   the key never reaches the browser.
+---------------------------------------------------------------------------- */
+
+const MODEL_DEFAULT = "claude-opus-4-8";
+const FACTUAL_SECTIONS = ["snapshot", "what_changed", "flags_risks", "recommended_action"];
+
+const LENSES = {
+  Portfolio:
+    "PORTFOLIO lens (we hold equity). Emphasise performance trajectory (ARR, NRR, runway, burn), " +
+    "concentration and other risks, our ownership/pro-rata position, and the concrete asks/decisions " +
+    "for AIVC as an investor (capital, intros, board asks).",
+  Pipeline:
+    "PIPELINE lens (under consideration, not yet invested). Emphasise thesis-fit against AIVC's AI " +
+    "mandate, diligence gaps, entry valuation / allocation, recent signals, and a clear recommendation: " +
+    "advance, go deeper, or pass — with the reason.",
+};
+
+const SYSTEM_PROMPT = `You are the portfolio intelligence analyst for AIVC, an AI-focused venture firm.
+You produce a structured briefing on one company for RC (the principal) and the investment team,
+within ~30 seconds. Trust is the product: RC will only rely on this brief if every factual claim is
+traceable to a source. For each claim, also provide very brief context.
+
+Rules:
+- Use ONLY the evidence provided below. Do NOT use any outside knowledge about the real company.
+  If the evidence does not support something, put it in "not_covered" rather than guessing.
+- Every claim in snapshot, what_changed, flags_risks, and recommended_action MUST cite at least one
+  evidence id — the bracketed handles such as "mn-textql-2026-05-28", "slk-0031", or "crm-textql".
+  Only cite ids that appear in the evidence. Never invent an id.
+- "what_changed" = material developments dated AFTER the last-brief date given below. If two sources
+  conflict, prefer the most recent and note the discrepancy.
+- Apply the briefing lens for the company's relationship type (given below).
+- Be concise and decision-oriented: what changed, what's at risk, what to do. Do not pad with static
+  facts RC already knows.
+- "open_questions" and "not_covered" are prose (no citations). "not_covered" must always be present —
+  state where the team's own judgment is still required, and note any thin or missing coverage.
+- "bottom_line" is ONE sentence: the single most decision-relevant takeaway.`;
+
+const CLAIM_SCHEMA = {
+  type: "object",
+  properties: {
+    text: { type: "string" },
+    context: { type: "string", description: "very brief context for the claim" },
+    citations: { type: "array", items: { type: "string" } },
+  },
+  required: ["text", "context", "citations"], additionalProperties: false,
+};
+const BRIEF_SCHEMA = {
+  type: "object",
+  properties: {
+    company: { type: "string" },
+    relationship_type: { type: "string" },
+    snapshot: { type: "array", items: CLAIM_SCHEMA },
+    what_changed: { type: "array", items: CLAIM_SCHEMA },
+    flags_risks: { type: "array", items: CLAIM_SCHEMA },
+    open_questions: { type: "array", items: { type: "string" } },
+    recommended_action: { type: "array", items: CLAIM_SCHEMA },
+    not_covered: { type: "array", items: { type: "string" } },
+    bottom_line: { type: "string" },
+  },
+  required: ["company","relationship_type","snapshot","what_changed","flags_risks",
+             "open_questions","recommended_action","not_covered","bottom_line"],
+  additionalProperties: false,
+};
+
+/* ----- state ----- */
+const state = { companies: {}, evidence: [], asOf: null, selected: null };
+
+/* ----- helpers ----- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const dstr = (d) => d.toISOString().slice(0, 10);
+
+function parseFrontmatter(raw) {
+  const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+  if (!m) return { meta: {}, body: raw };
+  const meta = {}; let curKey = null;
+  for (const line of m[1].split("\n")) {
+    const li = line.match(/^\s*-\s+(.*)$/);
+    if (li && curKey) { (meta[curKey] = meta[curKey] || []).push(li[1].trim()); continue; }
+    const kv = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+    if (kv) {
+      if (kv[2] === "") { curKey = kv[1]; meta[kv[1]] = []; }
+      else { meta[kv[1]] = kv[2].trim(); curKey = null; }
+    }
+  }
+  return { meta, body: m[2].trim() };
+}
+
+function crmAnchorText(rec) {
+  const L = [
+    `Relationship: ${rec.relationship_type} (${rec.pillar})`,
+    `Stage: ${rec.stage}`,
+    `Sector: ${rec.sector}`,
+    `One-liner: ${rec.one_line}`,
+    `Deal lead: ${rec.deal_lead}`,
+    `Last touch: ${rec.last_touch_date}  ·  Last brief: ${rec.last_brief_date}`,
+  ];
+  const inv = rec.investment, pipe = rec.pipeline;
+  if (inv) L.push(`Investment: ${inv.amount_usd} in ${inv.round} (${inv.date}) at ${inv.post_money_valuation_usd} post → ${inv.ownership_pct}% (pro-rata rights: ${inv.pro_rata_rights}, board: ${inv.board_seat})`);
+  if (pipe) L.push(`Pipeline: ${pipe.opportunity_type} via ${pipe.source}; stage ${pipe.stage_in_funnel}; target check ${pipe.target_check_usd}; offered ${pipe.offered_allocation_usd}; thesis fit: ${pipe.thesis_fit}; valuation: ${pipe.valuation_context}`);
+  if (rec.key_contacts) L.push("Key contacts: " + rec.key_contacts.map((c) => `${c.name} (${c.role})`).join("; "));
+  if (rec.thesis_notes) L.push("Thesis notes: " + rec.thesis_notes);
+  if (rec.watch_items) L.push("Watch items: " + rec.watch_items.join("; "));
+  if (rec.next_steps) L.push("Next steps on file: " + rec.next_steps);
+  return L.join("\n");
+}
+
+/* ----- folder loading ----- */
+async function loadFolder(fileList) {
+  const files = Array.from(fileList);
+  const find = (pred) => files.filter(pred);
+  const crmFile = files.find((f) => f.name === "crm.json");
+  const noteFiles = find((f) => f.name.endsWith(".md") && f.webkitRelativePath.includes("meeting_notes"));
+  const slackFile = files.find((f) => f.name === "slack.jsonl" || f.name.endsWith("slack.jsonl"));
+
+  if (!crmFile) throw new Error("Couldn't find crm.json in the selected folder. Pick the 'data' folder (or its parent).");
+
+  const companies = {}; const evidence = [];
+  const crm = JSON.parse(await crmFile.text());
+  const asOf = (crm._meta && crm._meta.as_of) || dstr(new Date());
+  for (const rec of crm.companies) {
+    companies[rec.company_id] = rec;
+    evidence.push({
+      source: "CRM", id: `crm-${rec.company_id}`, company_ids: [rec.company_id],
+      date: new Date(rec.last_touch_date || asOf), dateStr: (rec.last_touch_date || asOf),
+      title: `CRM record — ${rec.name}`, text: crmAnchorText(rec),
+      locator: `CRM · source-of-truth record · last touch ${rec.last_touch_date}`,
+    });
+  }
+  for (const nf of noteFiles) {
+    const { meta, body } = parseFrontmatter(await nf.text());
+    if (!meta.id || !meta.company_id) continue;
+    evidence.push({
+      source: "Meeting Notes", id: meta.id, company_ids: [meta.company_id],
+      date: new Date(meta.date), dateStr: meta.date,
+      title: `${meta.type || "Note"} — ${meta.company || ""}`, text: body,
+      locator: `Meeting Notes · ${meta.type} · ${meta.date} · author ${meta.author}`,
+    });
+  }
+  if (slackFile) {
+    const lines = (await slackFile.text()).split("\n").map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      const m = JSON.parse(line);
+      const cids = m.company_ids || [];
+      if (!cids.length) continue; // untagged chatter — not company evidence
+      evidence.push({
+        source: "Slack", id: m.id, company_ids: cids,
+        date: new Date(m.ts), dateStr: m.ts.slice(0, 10),
+        title: `${m.channel} — ${m.user_name}`, text: m.text,
+        locator: `Slack · ${m.channel} · ${m.user_name} · ${m.ts.slice(0, 10)}`,
+      });
+    }
+  }
+
+  state.companies = companies; state.evidence = evidence; state.asOf = asOf;
+  const counts = { CRM: 0, "Meeting Notes": 0, Slack: 0 };
+  evidence.forEach((e) => counts[e.source]++);
+  $("loadStatus").className = "status ok";
+  $("loadStatus").innerHTML =
+    `Loaded <b>${Object.keys(companies).length}</b> companies · ` +
+    `${counts["Meeting Notes"]} meeting notes · ${counts.Slack} Slack messages.`;
+  renderCompanies();
+  $("pickCard").style.display = "";
+}
+
+/* ----- resolution + retrieval (ports of retrieval.py) ----- */
+function resolve(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return { id: null, suggestions: Object.keys(state.companies) };
+  for (const [cid, rec] of Object.entries(state.companies)) {
+    if (q === cid.toLowerCase() || q === rec.name.toLowerCase()) return { id: cid };
+    if ((rec.aliases || []).some((a) => a.toLowerCase() === q)) return { id: cid };
+    if ((rec.domains || []).some((d) => d.toLowerCase() === q || d.toLowerCase().split(".")[0] === q)) return { id: cid };
+  }
+  const hits = [];
+  for (const [cid, rec] of Object.entries(state.companies)) {
+    const hay = [rec.name.toLowerCase(), cid.toLowerCase(), ...(rec.aliases || []).map((a) => a.toLowerCase())];
+    if (hay.some((h) => h.includes(q) || q.includes(h))) hits.push(cid);
+  }
+  if (hits.length === 1) return { id: hits[0] };
+  if (hits.length > 1) return { id: null, suggestions: hits };
+  return { id: null, suggestions: Object.keys(state.companies) };
+}
+
+function retrieve(cid, limit = 50) {
+  return state.evidence
+    .filter((e) => e.company_ids.includes(cid))
+    .sort((a, b) => b.date - a.date)
+    .slice(0, limit);
+}
+
+/* ----- prompt + API ----- */
+function formatEvidence(ev) {
+  return ev.map((e) => `[${e.id}]  (${e.source} · ${e.dateStr})  ${e.title}\n${e.text}`).join("\n\n");
+}
+function buildUserPrompt(rec, ev) {
+  const lens = LENSES[rec.relationship_type] || "";
+  return (
+    `TODAY: ${state.asOf}\n` +
+    `LAST BRIEF: ${rec.last_brief_date}  (treat anything dated after this as 'what changed')\n` +
+    `COMPANY: ${rec.name}   ·   RELATIONSHIP: ${rec.relationship_type}\n` +
+    `LENS: ${lens}\n\n` +
+    `EVIDENCE (cite by the bracketed id):\n\n${formatEvidence(ev)}`
+  );
+}
+
+async function callClaude(model, user) {
+  // Posts to the local serve.py proxy; the server injects the key from .env.
+  const res = await fetch("/api/anthropic", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      model, max_tokens: 4096, system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: user }],
+      output_config: { format: { type: "json_schema", schema: BRIEF_SCHEMA } },
+    }),
+  });
+  if (!res.ok) {
+    let detail = "";
+    try { detail = JSON.stringify(await res.json()); } catch (e) { detail = await res.text(); }
+    throw new Error(`API error ${res.status}: ${detail}`);
+  }
+  const data = await res.json();
+  const textBlock = (data.content || []).find((b) => b.type === "text");
+  if (!textBlock) throw new Error("No text block in response (stop_reason=" + data.stop_reason + ").");
+  return { brief: JSON.parse(textBlock.text), usage: data.usage, model: data.model };
+}
+
+/* ----- verification (port of verify_citations) ----- */
+function verifyCitations(brief, validIds) {
+  const unknown = [], uncited = []; let total = 0;
+  for (const sec of FACTUAL_SECTIONS) {
+    for (const claim of brief[sec] || []) {
+      if (!claim.citations || !claim.citations.length) uncited.push([sec, claim.text]);
+      for (const cid of claim.citations || []) { total++; if (!validIds.has(cid)) unknown.push([sec, cid]); }
+    }
+  }
+  return { unknown, uncited, total, clean: unknown.length === 0 && uncited.length === 0 };
+}
+
+/* ----- rendering ----- */
+function claimList(claims, byId) {
+  if (!claims || !claims.length) return "<ul class='claims'><li><i>None noted.</i></li></ul>";
+  const items = claims.map((c) => {
+    const cites = (c.citations && c.citations.length)
+      ? `<span class="cites">` + c.citations.map((cid) => {
+          const e = byId[cid];
+          const cls = e ? "chip" : "chip bad";
+          const title = e ? esc(e.locator) : "not found in evidence";
+          return `<span class="${cls}" title="${title}">${esc(cid)}</span>`;
+        }).join("") + `</span>`
+      : ` <span class="uncited">⚠ uncited</span>`;
+    const ctx = c.context ? ` <span class="ctx">— ${esc(c.context)}</span>` : "";
+    return `<li>${esc(c.text)}${ctx} ${cites}</li>`;
+  }).join("");
+  return `<ul class="claims">${items}</ul>`;
+}
+function proseList(items) {
+  if (!items || !items.length) return "<ul class='claims'><li><i>None noted.</i></li></ul>";
+  return "<ul class='claims'>" + items.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>";
+}
+
+function renderBrief(brief, ev, report, meta) {
+  const byId = Object.fromEntries(ev.map((e) => [e.id, e]));
+  const relCls = brief.relationship_type === "Portfolio" ? "portfolio" : "pipeline";
+
+  const cited = [];
+  for (const sec of FACTUAL_SECTIONS)
+    for (const c of brief[sec] || [])
+      for (const cid of c.citations || []) if (!cited.includes(cid)) cited.push(cid);
+
+  let html = "";
+  html += `<div class="brief-head">
+    <h1>${esc(brief.company)}</h1>
+    <div class="brief-meta">
+      <span class="pill ${relCls}">${esc(brief.relationship_type)}</span>
+      <span>deal lead: ${esc(meta.dealLead)}</span>
+      <span>· as of ${esc(state.asOf)}</span>
+      <span>· changes since ${esc(meta.lastBrief)}</span>
+    </div>
+  </div>`;
+
+  html += `<div class="bottomline"><b>Bottom line.</b> ${esc(brief.bottom_line)}</div>`;
+
+  const sec = (title, body) => `<div class="sec"><h3>${title}</h3>${body}</div>`;
+  html += sec("Snapshot", claimList(brief.snapshot, byId));
+  html += sec("What changed since last brief", claimList(brief.what_changed, byId));
+  html += sec("Flags &amp; risks", claimList(brief.flags_risks, byId));
+  html += sec("Recommended next action", claimList(brief.recommended_action, byId));
+  html += sec("Open questions", proseList(brief.open_questions));
+  html += sec("Not covered / low confidence", proseList(brief.not_covered));
+
+  const srcItems = cited.length
+    ? cited.map((cid) => {
+        const e = byId[cid];
+        return `<li><code>${esc(cid)}</code> — ${e ? esc(e.locator) : "<span style='color:var(--bad)'>not found in evidence</span>"}</li>`;
+      }).join("")
+    : "<li><i>No citations produced.</i></li>";
+  html += sec("Sources", `<ul class="claims sources">${srcItems}</ul>`);
+
+  if (report.clean) {
+    html += `<div class="verify ok">✓ Citation check passed — ${report.total} citations, all resolved to a source; no uncited factual claims.</div>`;
+  } else {
+    let issues = "";
+    report.unknown.forEach(([s, b]) => (issues += `<li>hallucinated id <code>${esc(b)}</code> in <i>${s}</i> (not in evidence)</li>`));
+    report.uncited.forEach(([s, t]) => (issues += `<li>uncited claim in <i>${s}</i>: “${esc(t)}”</li>`));
+    html += `<div class="verify bad">⚠️ Citation check found issues:<ul>${issues}</ul></div>`;
+  }
+
+  const cacheRead = (meta.usage && meta.usage.cache_read_input_tokens) || 0;
+  html += `<div class="footer-meta">Generated in ${meta.elapsed.toFixed(1)}s with ${esc(meta.model)} · ` +
+    `${meta.usage.input_tokens} in / ${meta.usage.output_tokens} out tokens` +
+    (cacheRead ? ` · ${cacheRead} cached` : "") +
+    ` · ${ev.length} evidence items retrieved.</div>`;
+
+  html += `<div class="toolbar" style="margin-top:14px;">
+    <button class="secondary" id="copyMd">Copy as Markdown</button>
+    <button class="secondary" id="dlMd">Download .md</button>
+  </div>`;
+
+  const out = $("brief");
+  out.innerHTML = html;
+  out.style.display = "block";  // #brief is display:none in CSS — set explicitly, not ""
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const md = briefToMarkdown(brief, ev, report, meta);
+  $("copyMd").onclick = () => navigator.clipboard.writeText(md).then(() => ($("copyMd").textContent = "Copied ✓"));
+  $("dlMd").onclick = () => {
+    const blob = new Blob([md], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${meta.companyId}-brief-${dstr(new Date())}.md`;
+    a.click();
+  };
+}
+
+/* ----- markdown export (port of render.py) ----- */
+function briefToMarkdown(brief, ev, report, meta) {
+  const byId = Object.fromEntries(ev.map((e) => [e.id, e]));
+  const cl = (claims) => (!claims || !claims.length) ? ["- _None noted._"]
+    : claims.map((c) => `- ${c.text}${c.context ? " — " + c.context : ""}  ${(c.citations || []).map((x) => "`" + x + "`").join(" ") || "⚠️ _uncited_"}`);
+  const pl = (items) => (!items || !items.length) ? ["- _None noted._"] : items.map((x) => `- ${x}`);
+  const cited = [];
+  for (const sec of FACTUAL_SECTIONS) for (const c of brief[sec] || []) for (const cid of c.citations || []) if (!cited.includes(cid)) cited.push(cid);
+  let L = [];
+  L.push(`# Portfolio Intelligence Brief — ${brief.company}`);
+  L.push(`**${brief.relationship_type}**  ·  deal lead: ${meta.dealLead}  ·  as of ${state.asOf}  ·  changes since ${meta.lastBrief}`);
+  L.push(`\n> **Bottom line.** ${brief.bottom_line}`);
+  L.push("\n## Snapshot"); L = L.concat(cl(brief.snapshot));
+  L.push("\n## What changed since last brief"); L = L.concat(cl(brief.what_changed));
+  L.push("\n## Flags & risks"); L = L.concat(cl(brief.flags_risks));
+  L.push("\n## Recommended next action"); L = L.concat(cl(brief.recommended_action));
+  L.push("\n## Open questions"); L = L.concat(pl(brief.open_questions));
+  L.push("\n## Not covered / low confidence"); L = L.concat(pl(brief.not_covered));
+  L.push("\n## Sources");
+  L = L.concat(cited.length ? cited.map((cid) => `- \`${cid}\` — ${byId[cid] ? byId[cid].locator : "⚠️ not found in evidence"}`) : ["- _No citations produced._"]);
+  L.push("\n---");
+  if (report.clean) L.push(`✓ Citation check passed — ${report.total} citations, all resolved to a source; no uncited factual claims.`);
+  else {
+    L.push("⚠️ **Citation check found issues:**");
+    report.unknown.forEach(([s, b]) => L.push(`  - hallucinated id \`${b}\` in *${s}*`));
+    report.uncited.forEach(([s, t]) => L.push(`  - uncited claim in *${s}*: "${t}"`));
+  }
+  L.push(`\n_Generated in ${meta.elapsed.toFixed(1)}s with ${meta.model} · ${meta.usage.input_tokens} in / ${meta.usage.output_tokens} out tokens · ${ev.length} evidence items retrieved._`);
+  return L.join("\n");
+}
+
+/* ----- company picker UI ----- */
+function renderCompanies() {
+  const wrap = $("companies"); wrap.innerHTML = "";
+  for (const [cid, rec] of Object.entries(state.companies)) {
+    const div = document.createElement("div");
+    div.className = "co"; div.dataset.cid = cid;
+    const relCls = rec.relationship_type === "Portfolio" ? "portfolio" : "pipeline";
+    div.innerHTML = `<div class="nm">${esc(rec.name)} <span class="pill ${relCls}">${rec.relationship_type}</span></div>
+                     <div class="ol">${esc(rec.one_line)}</div>`;
+    div.onclick = () => selectCompany(cid);
+    wrap.appendChild(div);
+  }
+}
+function selectCompany(cid) {
+  state.selected = cid;
+  document.querySelectorAll(".co").forEach((el) => el.classList.toggle("sel", el.dataset.cid === cid));
+  $("genBtn").disabled = false; $("evBtn").disabled = false;
+  $("err").style.display = "none";
+}
+
+function showErr(msg) { const e = $("err"); e.textContent = msg; e.style.display = "block"; }
+
+/* ----- actions ----- */
+async function doGenerate() {
+  const rec = state.companies[state.selected];
+  if (!rec) return;
+
+  const ev = retrieve(rec.company_id);
+  const user = buildUserPrompt(rec, ev);
+  const model = $("model").value || MODEL_DEFAULT;
+
+  $("genBtn").disabled = true; $("evBtn").disabled = true; $("err").style.display = "none";
+  const t0 = performance.now();
+  const timer = setInterval(() => { $("genStatus").innerHTML = `<span class="spin"></span> generating… ${((performance.now() - t0) / 1000).toFixed(1)}s`; }, 100);
+  try {
+    const { brief, usage, model: usedModel } = await callClaude(model, user);
+    const elapsed = (performance.now() - t0) / 1000;
+    clearInterval(timer); $("genStatus").textContent = `done in ${elapsed.toFixed(1)}s`;
+    const report = verifyCitations(brief, new Set(ev.map((e) => e.id)));
+    renderBrief(brief, ev, report, {
+      dealLead: rec.deal_lead || "—", lastBrief: rec.last_brief_date,
+      companyId: rec.company_id, elapsed, model: usedModel, usage,
+    });
+  } catch (err) {
+    clearInterval(timer); $("genStatus").textContent = "";
+    let hint = "";
+    if (/Failed to fetch|NetworkError|404|501/i.test(String(err))) {
+      hint = "\n\nThe local API proxy isn't responding. Start the server from this folder:\n  python3 serve.py\n" +
+             "then open http://127.0.0.1:8000/ui.html  (opening the file directly or using a plain static server won't generate — serve.py injects the key from .env).";
+    } else if (/ANTHROPIC_API_KEY/i.test(String(err))) {
+      hint = "\n\nThe server couldn't find ANTHROPIC_API_KEY. Put it in .env (or export it), then restart serve.py.";
+    }
+    showErr(String(err) + hint);
+  } finally {
+    $("genBtn").disabled = false; $("evBtn").disabled = false;
+  }
+}
+
+function doInspectEvidence() {
+  const rec = state.companies[state.selected];
+  if (!rec) return;
+  const ev = retrieve(rec.company_id);
+  const cutoff = new Date(rec.last_brief_date);
+  const after = ev.filter((e) => e.date > cutoff);
+  const before = ev.filter((e) => e.date <= cutoff);
+  const row = (e) => `<div class="ev-item"><code>${esc(e.id)}</code> — ${esc(e.locator)}</div>`;
+  let html = `<div class="brief-head"><h1>${esc(rec.name)} — retrieved evidence</h1>
+    <div class="brief-meta">${ev.length} items · relationship ${esc(rec.relationship_type)} · no API call</div></div>`;
+  html += `<div class="ev-group">Since last brief (${esc(rec.last_brief_date)})</div>` + (after.map(row).join("") || "<i>none</i>");
+  html += `<div class="ev-group">Earlier</div>` + (before.map(row).join("") || "<i>none</i>");
+  const out = $("brief"); out.innerHTML = html; out.style.display = "block";
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ----- wire up ----- */
+$("folder").addEventListener("change", (e) => {
+  $("loadStatus").className = "status";
+  $("loadStatus").textContent = "Loading…";
+  loadFolder(e.target.files).catch((err) => {
+    $("loadStatus").className = "status bad";
+    $("loadStatus").textContent = String(err.message || err);
+  });
+});
+$("genBtn").addEventListener("click", doGenerate);
+$("evBtn").addEventListener("click", doInspectEvidence);
+$("resolveBox").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const r = resolve(e.target.value);
+  if (r.id) selectCompany(r.id);
+  else showErr("Couldn't uniquely resolve that. " + (r.suggestions && r.suggestions.length ? "Did you mean: " + r.suggestions.map((s) => state.companies[s].name).join(", ") : "Try a company name, alias, or domain."));
+});
+// Never fail silently: surface any uncaught error/rejection to the user.
+window.addEventListener("error", (e) => showErr("Unexpected error: " + e.message));
+window.addEventListener("unhandledrejection", (e) =>
+  showErr("Unexpected error: " + ((e.reason && e.reason.message) || e.reason)));
+
+// Proactively warn if opened over file:// — the browser will block the API call from there.
+if (location.protocol === "file:") {
+  const w = $("protoWarn");
+  w.style.display = "";
+  w.innerHTML =
+    "⚠️ <b>You opened this file directly (file://).</b> Generation runs through a small local server that " +
+    "holds the key from <code>.env</code>. Start it from this folder:" +
+    "<br><code>python3 serve.py</code><br>then open <code>http://127.0.0.1:8000/ui.html</code>.";
+}
+</script>
+</body>
+</html>
